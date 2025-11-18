@@ -1,0 +1,147 @@
+<html>
+<head>
+    <title>Registration Form</title>
+</head>
+<body>
+
+    <h1>User Registration</h1>
+
+    <form id="registrationForm">
+
+        <label for="usernameField">Username:</label>
+        <input type="text" id="usernameField" name="username" disabled><br><br>
+        <button type="button" id="usernameBtn">Access Username</button><br><br>
+
+        <label for="passwordField">Password:</label>
+        <input type="password" id="passwordField" name="password" disabled><br><br>
+        <button type="button" id="passwordBtn" disabled>Access Password</button><br><br>
+
+        <label for="confirmPasswordField">Confirm Password:</label>
+        <input type="password" id="confirmPasswordField" name="confirmPassword" disabled><br><br>
+        <button type="button" id="confirmPasswordBtn" disabled>Access Confirm Password</button><br><br>
+        
+        <label for="genderField">Gender:</label>
+        <select id="genderField" name="gender" disabled>
+            <option value="">Select</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="other">Other</option>
+        </select><br><br>
+        <button type="button" id="genderBtn" disabled>Access Gender</button><br><br>
+
+        <label for="emailField">Email:</label>
+        <input type="text" id="emailField" name="email" disabled><br><br>
+        <button type="button" id="emailBtn" disabled>Access Email</button><br><br>
+
+        <label for="dobField">Date of Birth:</label>
+        <input type="date" id="dobField" name="dob" disabled><br><br>
+        <button type="button" id="dobBtn" disabled>Access Date of Birth</button><br><br>
+        
+        <hr>
+
+        <button type="button" id="submitBtn" disabled>Submit Registration</button>
+
+    </form>
+    <script>
+        const form = document.getElementById('registrationForm');
+
+        const sequence = [
+            { fieldId: 'usernameField', btnId: 'usernameBtn', nextBtnId: 'passwordBtn' },
+            { fieldId: 'passwordField', btnId: 'passwordBtn', nextBtnId: 'confirmPasswordBtn' },
+            { fieldId: 'confirmPasswordField', btnId: 'confirmPasswordBtn', nextBtnId: 'genderBtn' },
+            { fieldId: 'genderField', btnId: 'genderBtn', nextBtnId: 'emailBtn' },
+            { fieldId: 'emailField', btnId: 'emailBtn', nextBtnId: 'dobBtn' },
+            { fieldId: 'dobField', btnId: 'dobBtn', nextBtnId: 'submitBtn' } 
+        ];
+
+        const submitBtn = document.getElementById('submitBtn');
+
+
+        function handleAccess(currentFieldId, currentBtnId, nextBtnId) {
+            const currentField = document.getElementById(currentFieldId);
+            const currentBtn = document.getElementById(currentBtnId);
+            const nextBtn = document.getElementById(nextBtnId);
+            currentField.disabled = false;
+            currentBtn.disabled = true;
+
+
+            if (nextBtn) {
+                nextBtn.disabled = false;
+            }
+        }
+
+
+        function handleSubmit() {
+            let outputMessage = 'Sign Up information:\n';
+            let isComplete = true;
+            let incompleteFields = [];
+
+            const elements = form.elements;
+            for (let i = 0; i < elements.length; i++) {
+                const element = elements[i];
+
+                if (element.name && element.type !== 'button') {
+
+                    const fieldName = element.name.charAt(0).toUpperCase() + element.name.slice(1).replace(/([A-Z])/g, ' $1');
+                    let fieldValue = element.value.trim();
+
+                    if (fieldValue === "") {
+                        if (!element.disabled) {
+                             isComplete = false;
+                             incompleteFields.push(fieldName);
+                        }
+                       
+                    }
+                
+                    let displayValue = fieldValue;
+
+                    if (element.type === 'password') {
+
+                        displayValue = '*'.repeat(fieldValue.length > 0 ? fieldValue.length : 1); 
+                    }
+
+                    outputMessage += `${fieldName}: ${displayValue}\n`;
+                }
+            }
+
+            const password = document.getElementById('passwordField').value;
+            const confirmPassword = document.getElementById('confirmPasswordField').value;
+            let passwordMatch = true;
+
+            if (password !== confirmPassword) {
+                outputMessage += "\nPassword and Confirm Password do not match";
+                isComplete = false; 
+                passwordMatch = false;
+            }
+
+            if (!isComplete) {
+                if (incompleteFields.length > 0) {
+                    alert(`Some input fields are empty\n\nPlease complete all required information.`);
+                }
+            
+                if (!passwordMatch) {
+                    alert("Registration failed due to password mismatch.\n\n" + outputMessage);
+                }
+
+            } else {
+                alert("Registration Successful! Submitted Information:\n\n" + outputMessage);
+            }
+        }
+
+
+        sequence.forEach(item => {
+            const btn = document.getElementById(item.btnId);
+            if (item.btnId === 'usernameBtn') {
+                btn.disabled = false;
+            }
+
+            btn.addEventListener('click', () => {
+                handleAccess(item.fieldId, item.btnId, item.nextBtnId);
+            });
+        });
+
+
+        submitBtn.addEventListener('click', handleSubmit);
+    </script>
+</body>
+</html>
